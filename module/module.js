@@ -51,3 +51,42 @@ const userSchema = new mongoose.Schema({
 })
 
 export const userModel = mongoose.model("users", userSchema);
+
+
+
+// PROJECT MODEL
+
+const projectSchema = new mongoose.Schema({
+  client:{
+    type:String
+  },
+  
+  title:{
+   type:String
+  },
+
+  desc:{
+    type:String
+  },
+
+  budget:{
+    type:String
+  },
+
+  time:{
+    type:String
+  },
+
+  status:{
+    type:Boolean,
+    default:false
+  },
+   createdAt:{
+    type:Date,
+    default:Date.now
+  }
+
+
+})
+
+export const projectModel = mongoose.model("projects",projectSchema)
