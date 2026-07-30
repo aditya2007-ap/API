@@ -3,8 +3,13 @@ import { projectModel } from "../Module/module.js";
 
 export const postProject = async (req, res) => {
     try {
-        const { clientId, title, desc, budget, duration } = req.body;
-        const isExist = await projectModel.findOne({ clientId, title })
+        const { clientId, title, desc,  budget, duration, time } = req.body;
+        const id = clientId ;
+        const projectDesc =  desc;
+        const projectDuration =  duration || time;
+
+        const isExist = await projectModel.findOne({ clientId, title });
+
         if (isExist) {
             res.json({
                 code: 400,
@@ -14,16 +19,24 @@ export const postProject = async (req, res) => {
                 error: true
             })
         } else {
-         const data =    new projectModel({ clientId, title, desc, budget, duration })
-         const result = await data.save();
-         res.json({
+            const data = new projectModel({
+                clientId: id,
+                
+                title,
+                desc: projectDesc,
+                budget,
+                duration: projectDuration,
+                
+                time: projectDuration
+            });
+            const result = await data.save();
+            res.json({
                 code: 200,
                 success: true,
                 message: "project posted Successfully",
                 result: result,
                 error: false
             })
-
         }
 
     } catch (err) {
@@ -39,28 +52,16 @@ export const postProject = async (req, res) => {
 
 export const clientProjectList = async (req, res) => {
     try {
-        const { clientId, title, desc, budget, duration } = req.body;
-        const isExist = await projectModel.findOne({ clientId, title })
-        if (isExist) {
-            res.json({
-                code: 400,
-                success: false,
-                message: "project already exists",
-                result: "",
-                error: true
-            })
-        } else {
-         const data =    new projectModel({ clientId, title, desc, budget, duration })
-         const result = await data.save();
-         res.json({
-                code: 200,
-                success: true,
-                message: "project posted Successfully",
-                result: result,
-                error: false
-            })
-
-        }
+        const { clientId } = req.query;
+        const id = clientId ;
+        const result = await projectModel.find({clientId});
+        res.json({
+            code: 200,
+            success: true,
+            message: "Data fetched",
+            result: result,
+            error: false
+        })
 
     } catch (err) {
         res.json({
