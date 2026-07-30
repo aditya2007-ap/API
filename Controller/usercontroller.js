@@ -117,3 +117,31 @@ export const getUserBid = async (req, res) => {
         })
     }
 }
+
+export const userStats = async (req, res) => {
+    try {
+        const { clientId } = req.query;
+        const totalProjects = await projectModel.countDocuments({ clientId });
+        const totalBids = 2;   /// ye tum log khud se dynamic kroge
+        const totalDeals = 1;
+        const result = { totalProjects, totalBids, totalDeals }
+        res.json({
+            code: 200,
+            success: true,
+            message: "Data Fetched",
+            result: result,
+            error: false
+        })
+
+    } catch (err) {
+        console.log(err);
+
+        res.json({
+            code: 500,
+            success: false,
+            message: "Internal Server Error",
+            result: "",
+            error: true
+        })
+    }
+};

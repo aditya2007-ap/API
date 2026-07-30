@@ -85,6 +85,7 @@ export const clientBidingList = async (req, res) => {
                     _id: item?._id,
                     amount: item?.amount,
                     status: item?.status,
+                    userId: user?._id,
                     user_name: user?.name,
                     user_email: user?.email,
 
@@ -113,25 +114,54 @@ export const clientBidingList = async (req, res) => {
 export const clientBidingActions = async (req, res) => {
     try {
 
-        const { projectId, status } = req.body;
-        const result = await bidsModel.updateOne({ projectId }, { $set:{ status }});
-           res.json({
-        code: 200,
-        success: true,
-        message: "Status Updated",
-        result: result,
-        error: false
-    })
+        const { projectId, status, userId } = req.body;
+        const result = await bidsModel.updateOne({ projectId, userId }, { $set: { status } });
+        res.json({
+            code: 200,
+            success: true,
+            message: "Status Updated",
+            result: result,
+            error: false
+        })
 
-} catch (err) {
-    console.log(err);
+    } catch (err) {
+        console.log(err);
 
-    res.json({
-        code: 500,
-        success: false,
-        message: "Internal Server Error",
-        result: "",
-        error: true
-    })
-}
+        res.json({
+            code: 500,
+            success: false,
+            message: "Internal Server Error",
+            result: "",
+            error: true
+        })
+    }
+};
+
+
+export const clientStats = async (req, res) => {
+    try {
+        const { clientId } = req.query;
+        const totalProjects = await projectModel.countDocuments({ clientId });
+        const totalBids = 2;   /// ye tum log khud se dynamic kroge
+        const totalDeals = 1;
+        const result = { totalProjects, totalBids, totalDeals }
+        res.json({
+            code: 200,
+            success: true,
+            message: "Data Fetched",
+            result: result,
+            error: false
+        })
+
+    } catch (err) {
+        console.log(err);
+
+        res.json({
+            code: 500,
+            success: false,
+            message: "Internal Server Error",
+            result: "",
+            error: true
+        })
+    }
 };
