@@ -142,9 +142,16 @@ export const clientStats = async (req, res) => {
     try {
         const { clientId } = req.query;
         const totalProjects = await projectModel.countDocuments({ clientId });
-        const totalBids = 2;   /// ye tum log khud se dynamic kroge
-        const totalDeals = 1;
-        const result = { totalProjects, totalBids, totalDeals }
+        const projects = await projectModel.find({ clientId });
+        const projectIds = projects.map(item => item._id);
+        const totalBids = await bidsModel.countDocuments({ projectId: { $in: projectIds } });
+        const acceptedBids = await bidsModel.countDocuments({ projectId: { $in: projectIds }, status: "accept" });
+        
+        const result = { 
+            totalProjects: totalProjects || 0, 
+            totalBids: totalBids || 0, 
+            acceptedBids: acceptedBids || 0 
+        };
         res.json({
             code: 200,
             success: true,
@@ -155,7 +162,6 @@ export const clientStats = async (req, res) => {
 
     } catch (err) {
         console.log(err);
-
         res.json({
             code: 500,
             success: false,
@@ -165,3 +171,4 @@ export const clientStats = async (req, res) => {
         })
     }
 };
+

@@ -86,15 +86,15 @@ export const createUserBids = async (req, res) => {
 export const getUserBid = async (req, res) => {
     try {
         const { userId } = req.query;
-        const rawData = await bidsModel.find({userId});
+        const rawData = await bidsModel.find({ userId });
         const finalData = await Promise.all(
             rawData?.map(async (item) => {
                 const projectData = await projectModel.findOne({ _id: item?.projectId })
-                return{
-                    title:projectData?.title,
-                    budget:projectData?.budget,
-                    amount:item?.amount,
-                    status:item?.status
+                return {
+                    title: projectData?.title,
+                    budget: projectData?.budget,
+                    amount: item?.amount,
+                    status: item?.status
                 }
             })
         )
@@ -120,11 +120,20 @@ export const getUserBid = async (req, res) => {
 
 export const userStats = async (req, res) => {
     try {
-        const { clientId } = req.query;
-        const totalProjects = await projectModel.countDocuments({ clientId });
-        const totalBids = 2;   /// ye tum log khud se dynamic kroge
-        const totalDeals = 1;
-        const result = { totalProjects, totalBids, totalDeals }
+        const { userId } = req.query;
+        const user = await userModel.findOne({ _id: userId });
+        const bids = await bidsModel.countDocuments({ userId });
+        const acceptedBids = await bidsModel.countDocuments({ userId, status: "accept" });
+        const raw = await bidsModel.find({ userId, status: "accept" });
+        const earning = raw && raw.length > 0 
+            ? raw.reduce((t, item) => t + (parseInt(item?.amount) || 0), 0) 
+            : 0;
+        const result = {
+            credits: user?.credit || 0,
+            totalBids: bids || 0,
+            acceptedBids: acceptedBids || 0,
+            Earning: earning || 0
+        }
         res.json({
             code: 200,
             success: true,
@@ -135,7 +144,6 @@ export const userStats = async (req, res) => {
 
     } catch (err) {
         console.log(err);
-
         res.json({
             code: 500,
             success: false,
@@ -145,3 +153,4 @@ export const userStats = async (req, res) => {
         })
     }
 };
+
