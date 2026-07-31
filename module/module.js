@@ -3,7 +3,6 @@ import mongoose from "mongoose";
 const userSchema = new mongoose.Schema({
   name: {
     type: String,
-
   },
   email: {
     type: String,
@@ -47,12 +46,9 @@ const userSchema = new mongoose.Schema({
     type: Date,
     default: Date.now
   }
-
 })
 
 export const userModel = mongoose.model("users", userSchema);
-
-
 
 // PROJECT MODEL
 
