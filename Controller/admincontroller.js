@@ -1,4 +1,4 @@
-import { userModel, projectModel, masterPlansModel } from "../Module/module.js";
+import { userModel, projectModel, masterPlansModel, bidsModel } from "../Module/module.js";
 
 export const createMaterPlan = async (req, res) => {
     try {
@@ -175,3 +175,68 @@ export const adminStats = async (req, res) => {
         })
     }
 }
+
+export const adminBidsList = async (req, res) => {
+    try {
+        const rawBids = await bidsModel.find().sort({ createdAt: -1 });
+        const result = await Promise.all(
+            rawBids.map(async (bid) => {
+                const freelancer = await userModel.findById(bid?.userId);
+                const project = await projectModel.findById(bid?.projectId);
+                let client = null;
+                if (project && (project.clientId || project.client)) {
+                    client = await userModel.findById(project.clientId || project.client);
+                }
+                return {
+                    _id: bid._id,
+                    amount: bid.amount,
+                    status: bid.status || 'pending',
+                    createdAt: bid.createdAt,
+                    freelancerName: freelancer?.name || freelancer?.email || 'N/A',
+                    freelancerId: freelancer?._id,
+                    projectTitle: project?.title || 'Unknown Project',
+                    projectId: project?._id,
+                    clientName: client?.name || client?.email || 'Client'
+                };
+            })
+        );
+        res.json({
+            code: 200,
+            success: true,
+            message: "Data fetched",
+            result: result,
+            error: false
+        });
+    } catch (err) {
+        console.error(err);
+        res.json({
+            code: 500,
+            success: false,
+            message: "Internal Server Error",
+            result: [],
+            error: true
+        });
+    }
+};
+
+export const adminBidAction = async (req, res) => {
+    try {
+        const { bidId, status } = req.body;
+        const result = await bidsModel.findByIdAndUpdate(bidId, { status }, { new: true });
+        res.json({
+            code: 200,
+            success: true,
+            message: `Bid status updated to ${status}`,
+            result,
+            error: false
+        });
+    } catch (err) {
+        console.error(err);
+        res.json({
+            code: 500,
+            success: false,
+            message: "Internal Server Error",
+            error: true
+        });
+    }
+};
