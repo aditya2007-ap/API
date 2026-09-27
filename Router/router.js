@@ -4,7 +4,9 @@ import { adminUsersList } from "../Controller/admincontroller.js";
 import { adminClientsList, adminProjectList, createMaterPlan, getMaterPlan, deleteMasterPlan, adminStats, adminBidsList, adminBidAction } from "../Controller/admincontroller.js";
 import { postProject } from "../Controller/clientcontroller.js";
 import { clientProjectList, clientBidingList, clientBidingActions, clientStats } from "../Controller/clientcontroller.js";
-import { userPurchasePlan, createUserBids, getUserBid, userStats } from "../Controller/usercontroller.js";
+import { userPurchasePlan, createUserBids, getUserBid, userStats, getFeaturedFreelancers, getProfile, updateProfile } from "../Controller/usercontroller.js";
+import { getAllTestimonials, addTestimonial, deleteTestimonial } from '../Controller/testimonialcontroller.js';
+
 
 const router = express.Router()
 router.post('/register', userRegister)
@@ -34,6 +36,19 @@ router.post('/user-purchase-plan', userPurchasePlan)
 router.post('/user-create-bids', createUserBids);
 router.get('/user-get-bids', getUserBid);
 router.get('/user-stats', userStats)
+
+
+// TESTIMONIAL ROUTES
+router.get('/testimonials', getAllTestimonials)
+router.post('/testimonials', addTestimonial)
+router.delete('/testimonials/:id', deleteTestimonial)
+
+// PUBLIC FREELANCERS
+router.get('/freelancers', getFeaturedFreelancers)
+
+// PROFILE ROUTES (shared for user + client)
+router.get('/get-profile', getProfile)
+router.put('/update-profile', updateProfile)
 
 export default router;
 

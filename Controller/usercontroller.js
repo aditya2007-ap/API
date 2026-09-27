@@ -154,3 +154,60 @@ export const userStats = async (req, res) => {
     }
 };
 
+
+// GET all freelancers (type=user) for public featured section
+export const getFeaturedFreelancers = async (req, res) => {
+    try {
+        const freelancers = await userModel.find({ type: 'user' })
+            .select('name headline skill rate location bio profile createdAt')
+            .sort({ createdAt: -1 });
+        res.json({
+            code: 200,
+            success: true,
+            message: "Freelancers fetched",
+            result: freelancers,
+            error: false
+        });
+    } catch (err) {
+        res.json({ code: 500, success: false, message: "Internal Server Error", result: [], error: true });
+    }
+};
+
+
+// GET user/client profile by ID
+export const getProfile = async (req, res) => {
+    try {
+        const { userId } = req.query;
+        const user = await userModel.findById(userId).select('-password');
+        if (!user) {
+            return res.json({ code: 404, success: false, message: "User not found", result: "", error: true });
+        }
+        res.json({ code: 200, success: true, message: "Profile fetched", result: user, error: false });
+    } catch (err) {
+        res.json({ code: 500, success: false, message: "Internal Server Error", result: "", error: true });
+    }
+};
+
+// UPDATE user/client profile
+export const updateProfile = async (req, res) => {
+    try {
+        const { userId, name, phone, company, location, bio, headline, rate, skill } = req.body;
+        const updateData = {};
+        if (name !== undefined) updateData.name = name;
+        if (phone !== undefined) updateData.phone = phone;
+        if (company !== undefined) updateData.company = company;
+        if (location !== undefined) updateData.location = location;
+        if (bio !== undefined) updateData.bio = bio;
+        if (headline !== undefined) updateData.headline = headline;
+        if (rate !== undefined) updateData.rate = rate;
+        if (skill !== undefined) updateData.skill = skill;
+
+        const updated = await userModel.findByIdAndUpdate(userId, { $set: updateData }, { new: true }).select('-password');
+        if (!updated) {
+            return res.json({ code: 404, success: false, message: "User not found", result: "", error: true });
+        }
+        res.json({ code: 200, success: true, message: "Profile updated successfully", result: updated, error: false });
+    } catch (err) {
+        res.json({ code: 500, success: false, message: "Internal Server Error", result: "", error: true });
+    }
+};

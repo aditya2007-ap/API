@@ -35,7 +35,7 @@ export const createMaterPlan = async (req, res) => {
             error: true
         })
     }
-}
+};
 
 export const getMaterPlan = async (req, res) => {
     try {
@@ -58,7 +58,7 @@ export const getMaterPlan = async (req, res) => {
             error: true
         })
     }
-}
+};
 
 export const deleteMasterPlan = async (req, res) => {
     try {
@@ -81,7 +81,7 @@ export const deleteMasterPlan = async (req, res) => {
             error: true
         })
     }
-}
+};
 
 export const adminUsersList = async (req, res) => {
     try {
@@ -103,7 +103,6 @@ export const adminUsersList = async (req, res) => {
         })
     }
 };
-
 
 export const adminProjectList = async (req, res) => {
     try {

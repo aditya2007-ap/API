@@ -35,6 +35,9 @@ const userSchema = new mongoose.Schema({
   skill: {
     type: String,
   },
+  company: {
+    type: String,
+  },
   credit: {
     type: Number,
   },
@@ -152,3 +155,14 @@ const bidsSchema = new mongoose.Schema({
   }
 })
 export const bidsModel = mongoose.model('bids',bidsSchema)
+// TESTIMONIAL MODEL
+const testimonialSchema = new mongoose.Schema({
+  name: { type: String, required: true, trim: true },
+  role: { type: String, default: '' },
+  rating: { type: Number, required: true, min: 1, max: 5 },
+  review: { type: String, required: true, trim: true },
+  avatar: { type: String, default: '' },
+  isApproved: { type: Boolean, default: true },
+  createdAt: { type: Date, default: Date.now }
+});
+export const testimonialModel = mongoose.models.testimonials || mongoose.model('testimonials', testimonialSchema);
