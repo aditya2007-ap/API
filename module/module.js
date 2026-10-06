@@ -38,6 +38,9 @@ const userSchema = new mongoose.Schema({
   company: {
     type: String,
   },
+  department: {
+    type: String,
+  },
   credit: {
     type: Number,
   },
@@ -84,7 +87,7 @@ const projectSchema = new mongoose.Schema({
     type: String
   },
   status: {
-    type: Boolean,
+    type: mongoose.Schema.Types.Mixed,
     default: false
   },
   createdAt: {
@@ -141,20 +144,59 @@ export const subscriptionModel = mongoose.model('subscriptions',subscriptionSche
 // BIDS MODEL
 
 const bidsSchema = new mongoose.Schema({
-  userId:String,
-  projectId:String,
-  amount:String,
-  status:{
-    type:String,
-    default:'pending'
-
+  userId: String,
+  projectId: String,
+  amount: String,
+  message: {
+    type: String,
+    default: ''
   },
-    createdAt: {
+  status: {
+    type: String,
+    default: 'pending'
+  },
+  createdAt: {
     type: Date,
     default: Date.now
   }
 })
-export const bidsModel = mongoose.model('bids',bidsSchema)
+export const bidsModel = mongoose.model('bids', bidsSchema)
+
+// CHAT / MESSAGES MODEL
+const chatMessageSchema = new mongoose.Schema({
+  projectId: {
+    type: String,
+    required: true
+  },
+  bidId: {
+    type: String
+  },
+  senderId: {
+    type: String,
+    required: true
+  },
+  senderName: {
+    type: String,
+    default: 'User'
+  },
+  senderRole: {
+    type: String,
+    default: 'user'
+  },
+  receiverId: {
+    type: String
+  },
+  message: {
+    type: String,
+    required: true
+  },
+  createdAt: {
+    type: Date,
+    default: Date.now
+  }
+});
+export const chatMessageModel = mongoose.models.chatMessages || mongoose.model('chatMessages', chatMessageSchema);
+
 // TESTIMONIAL MODEL
 const testimonialSchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true },
@@ -166,3 +208,4 @@ const testimonialSchema = new mongoose.Schema({
   createdAt: { type: Date, default: Date.now }
 });
 export const testimonialModel = mongoose.models.testimonials || mongoose.model('testimonials', testimonialSchema);
+
